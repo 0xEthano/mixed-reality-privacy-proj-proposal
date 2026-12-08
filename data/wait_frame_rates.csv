@@ -1,0 +1,13 @@
+condition,modality,mean_fps,sd_fps
+NO_WAIT,head,67.81,3.42
+NO_WAIT,gaze,67.65,3.46
+NO_WAIT,left,67.81,3.42
+NO_WAIT,right,67.81,3.42
+3_MINUTE_WAIT,head,65.11,7.23
+3_MINUTE_WAIT,gaze,64.85,7.20
+3_MINUTE_WAIT,left,65.11,7.23
+3_MINUTE_WAIT,right,65.11,7.23
+6_MINUTE_WAIT,head,60.91,3.32
+6_MINUTE_WAIT,gaze,60.70,3.94
+6_MINUTE_WAIT,left,60.92,3.32
+6_MINUTE_WAIT,right,60.92,3.32

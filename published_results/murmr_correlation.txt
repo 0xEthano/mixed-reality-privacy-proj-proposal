@@ -1,0 +1,3 @@
+Published MURMR Table 3, 12 groups
+Spearman rho=0.503497, nominal p=0.095157
+Exploratory group-level analysis, not individual inference.

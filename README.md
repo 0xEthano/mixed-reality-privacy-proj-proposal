@@ -1,72 +1,34 @@
 # Privacy/Behavior Analysis in Mixed Reality
 
-**Team:** Ethan  O'Connor and Avaneesh Mallela 
+**Ethan O'Connor and Avaneesh Mallela**
 
-**Timeline:** ~8 weeks from the agreed project start:
- 
-2 weeks for research, 
-5 weeks for finding datasets that match requirements and performing analysis on them (based on literature), 
-1 week for polishing 
+This project is about the offline analysis of the public "WAIT" VR dataset: it has data about the head and hand pose, gaze hit positions, condition inference, aggregate session linkability, and coordinate-precision tradeoffs. You do not need a headset or Unity installation, and new participant collection is not necessary.
 
-## Motivation
-Head mounted mixed-reality devices overlay interactive 3D content onto physical surroundings. The sensors present on these devices can capture body motion, eye gaze, hand joints, and facial expression. Even without names or account identifiers, tracking signals can expose unique, user-identifiable behavior. Understanding these risks can help identify which signals are useful for interaction and which expose identity, some of which may not be mutually exclusive.
+## Setup
 
-## Goals
-Find relevant existing pose, gaze, and gesture datasets, preprocess them, and perform privacy and behavior analysis informed by existing literature.
+1. Download [WAIT](ht78tps://github.com/AshutoshShivakumar/vr-queue-waiting-dataset/archive/refs/heads/main.zip). It should contain `VRData` and `TreatmentResponses`. Keep the dataset outside of this repo
+2. Install Python 3.11 to 3.12 (newer versions may be incompatible), then run
 
-- Evaluate identification risk and observable behavior using documented experiments.
-- Collect datasets with unique participant IDs and trial/session boundaries (i.e., datasets that are based on individual tasks).
-- Prevent training dataset from leaking into the testing dataset, and quantify uncertainty.
-- Compare sensor subsets and privacy transformations against behavior utility.
-- Distinguish evidence from VR datasets from conclusions about MR. VR and MR are very different, one creates the environment while the other adapts to it.
-
-## Deliverables
-| Deliverable                             | Completion criterion |
-| --------------------------------------- | --------------------------------------------------------------------------------- |
-| Dataset catalog                         | Pose, gaze, and gesture candidates documented with labels and limitations         |
-| Preprocessing specs, and implementation | Schema, validation rules, reproducible config                                     |
-| Privacy analysis                        | Identification evaluation, sensor ablations, and transformation comparisons       |
-| Behavior analysis               | At least one supported behavior task or exploratory analysis, with appropriate validation |
-| Final report and presentation   | Methods, aggregate figures, literature comparison, limitations, and contributions         |
-| (Optional) Unity visualization  | Offline replay of permitted trajectories using Unity                                      |
-
-This repo contains proposal docs. Finalized code, dependencies, Unity assets/setup, datasets, and final results will be delivered in the future.
-
-## System blocks
-```mermaid
-flowchart TD
-  A[Dataset discovery and access review] --> B[Local ingestion and validation]
-  B --> C[Trial and session split manifest]
-  C --> D[Preprocessing and feature extraction]
-  D --> E[Identification models]
-  D --> F[Behavior analysis]
-  D --> G[Privacy transformations]
-  G --> E
-  G --> F
-  E --> H[Evaluation and aggregate reporting]
-  F --> H
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python wait_analysis.py --data "path/to/vr-queue-waiting-dataset-main" --out wait_results
 ```
 
-## Team lead roles
-| Member   | Lead roles                           | Primary responsibilities                                                                                    |
-| -------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Ethan    | Setup, writing, research, networking | Project organization, timeline tracking, report/presentation creation, dataset transfer and access workflow |
-| Avaneesh | Research; algorithm design           | Literature and dataset review, features, models, split protocol, evaluation design                          |
+Make sure to replace the path to the actual path to the dataset. If you want to look at the WAIT dataset, use `wait_analysis.py` because the raw data is setup in a way that WAIT can use. For any other datasets like research papers, `python published_analysis.py` would work well, and `analysis.py` would allow you to tinker with the machine learning functions and test the program with simulated data.
 
-Shared responsibilities: software/python pipeline, optional Unity replay, reviewing methods and results
+## Results
 
-Networking implies secure handling of the dataset and collaboration workflow, in case data sets do contain real PII
+The results were tested on WAIT commit `9048e5e2a01d843bc2225b2db8de65189f30d423`. 34 of 36 participants had all three of the usable 10-second windows. Two of the participants had issues with failed time coverage checks so their data was excluded from analysis. We lined up the sensor data on a shared timeline of 10 samples/second. Each individual datastream starts at the first good reading, and all datastreams are of the same length. We split the participants into 5 groups, trained on four of them and left one out for testing. This let us check 2 things, whether it can tell which waiting situation they are in, and if it can tell if 2 sessions are from the same person. (No data that corresponds to any participant is saved, including for example movement data and participant IDs)
 
-## Hardware and software
-Hardware: Windows computer/laptop, Git, Python. ~16 GB RAM, GPU/CPU, and enough hard drive space for datasets. 
+- `wait_results/metrics.csv`: 16 modality/precision comparisons.
+- `wait_results/data_audit.json`: coverage and preprocessing audit.
+- `wait_results/paired_behavior.csv`: repeated-measures descriptive/statistical results.
+- `wait_results/*.png`: aggregate plots.
+- `REPORT.md`: research report with interpretation and limitations.
 
-Software: Python libraries planned for dataset analysis: NumPy, pandas, SciPy, Matplotlib. 
+When testing if a person's waiting scenario (0, 3, or 6 minutes) was guessable based on gaze hit positions, 78.43% balanced accuracy was achieved. When combining sensor data, correct linking to other sessions was 0.5931, so slightly better than chance at 0.5. Rounding reduced combined classification accuracy to 69.61% but linkability only to 0.5860. Due to the relatively small dataset used, these results are not evidence of either identity recovery or guaranteed privacy.
 
-If we have time, Unity is planned for offline visualization.
+## Notes
 
-## Project documents
-- [Analysis and system requirements](docs/ANALYSIS_PLAN.md)
-- [Dataset catalog](docs/DATASETS.md)
-- [Team responsibilities](docs/TEAM.md)
-- [Eight-week timeline](docs/TIMELINE.md)
-- [References](docs/REFERENCES.md)
+WAIT is limited to hand pose for hand data, it doesn't contain fingerjoint or specific gesture data. Gaze hit movement is a combination of head and eye movement, it is not specific eye angular velocity. Some of the waiting scenes given were different in context and the size of the queue ahead. No anonymity guarantee, raw participant data is not included. Rounding was also not tested on real users, so usability could be effected
